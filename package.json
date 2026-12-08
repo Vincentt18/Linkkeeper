@@ -1,0 +1,17 @@
+{
+  "name": "linkkeeper-assets",
+  "private": true,
+  "scripts": {
+    "build": "npm run build:css && npm run build:js && node scripts/copy-assets.cjs",
+    "build:css": "tailwindcss -c tailwind.config.cjs -i src/styles.css -o public/assets/app.css --minify",
+    "build:js": "esbuild src/js/app.js --bundle --format=iife --minify --outfile=public/assets/app.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.6",
+    "gsap": "3.12.5"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "tailwindcss": "3.4.17"
+  }
+}
