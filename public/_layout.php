@@ -10,6 +10,7 @@ function page_start(string $title, bool $app = false): void
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <meta name="csrf-token" content="
 HTML;
     echo h($token);
@@ -60,7 +61,12 @@ HTML;
 function auth_form(string $title, string $subtitle, string $action, array $fields, string $button): void
 {
     page_start($title);
-    echo '<main class="mx-auto flex min-h-[calc(100vh-65px)] max-w-md items-center px-4 py-12"><div data-auth-card class="w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20"><a href="index.php" class="text-sm font-bold text-indigo-600">← Linkkeeper</a><h1 class="mt-5 text-2xl font-bold tracking-tight">' . h($title) . '</h1><p class="mt-2 text-sm text-slate-500 dark:text-slate-400">' . h($subtitle) . '</p><form class="mt-6 space-y-4" data-auth-form="' . h($action) . '">';
+    echo '<main class="mx-auto flex min-h-[calc(100vh-65px)] max-w-md items-center px-4 py-12"><div data-auth-card class="w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20"><a href="index.php" class="text-sm font-bold text-indigo-600">← Linkkeeper</a><h1 class="mt-5 text-2xl font-bold tracking-tight">' . h($title) . '</h1><p class="mt-2 text-sm text-slate-500 dark:text-slate-400">' . h($subtitle) . '</p>';
+    if (!empty($_SESSION['google_auth_error'])) {
+        echo '<p class="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" role="alert">' . h((string) $_SESSION['google_auth_error']) . '</p>';
+        unset($_SESSION['google_auth_error']);
+    }
+    echo '<form class="mt-6 space-y-4" data-auth-form="' . h($action) . '">';
     foreach ($fields as $field) {
         $type = h($field['type']);
         echo '<label class="block text-sm font-medium">' . h($field['label']) . '<span class="relative mt-1 block"><input class="w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2.5 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 dark:border-slate-700" name="' . h($field['name']) . '" type="' . $type . '" ' . (!empty($field['required']) ? 'required' : '') . ' autocomplete="' . h($field['autocomplete'] ?? '') . '">';
@@ -68,6 +74,11 @@ function auth_form(string $title, string $subtitle, string $action, array $field
         echo '</span></label>';
     }
     echo '<p data-form-message class="min-h-5 rounded-lg text-sm" role="alert" aria-live="polite"></p><button class="w-full rounded-lg bg-indigo-600 px-4 py-2.5 font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 dark:bg-indigo-500">' . h($button) . '</button></form>';
+    if (($action === 'login' || $action === 'register')
+        && getenv('GOOGLE_CLIENT_ID') !== false && getenv('GOOGLE_CLIENT_ID') !== ''
+        && getenv('GOOGLE_CLIENT_SECRET') !== false && getenv('GOOGLE_CLIENT_SECRET') !== '') {
+        echo '<div class="my-5 flex items-center gap-3 text-xs font-medium uppercase tracking-wide text-slate-400"><span class="h-px flex-1 bg-slate-200 dark:bg-slate-700"></span>or</div><form method="post" action="google-auth.php"><input type="hidden" name="_csrf" value="' . h(csrf_token()) . '"><button type="submit" class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">Continue with Google</button></form>';
+    }
     if ($action === 'login') echo '<p class="mt-4 text-center text-sm text-slate-500"><a class="font-medium text-indigo-600 hover:underline" href="reset-password.php">Forgot password?</a></p><p class="mt-5 border-t border-slate-100 pt-4 text-center text-sm text-slate-500 dark:border-slate-800">New to Linkkeeper? <a class="font-semibold text-indigo-600 hover:underline" href="register.php">Create an account</a></p>';
     if ($action === 'register') echo '<p class="mt-5 border-t border-slate-100 pt-4 text-center text-sm text-slate-500 dark:border-slate-800">Already have an account? <a class="font-semibold text-indigo-600 hover:underline" href="login.php">Sign in</a></p>';
     echo '</div></main>';

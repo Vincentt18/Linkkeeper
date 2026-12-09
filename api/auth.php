@@ -102,7 +102,7 @@ try {
                      WHERE id = :id'
                 );
                 $update->execute(['hash' => hash('sha256', $token), 'id' => $user['id']]);
-                $base = rtrim((string) (getenv('APP_URL') ?: 'http://localhost'), '/');
+                $base = rtrim((string) getenv('APP_URL'), '/');
                 $resetUrl = $base . '/reset-password.php?token=' . rawurlencode($token);
                 $sent = mail($email, 'Linkkeeper password reset', "Use this link within one hour to reset your password:\n\n" . $resetUrl);
                 if (!$sent) {

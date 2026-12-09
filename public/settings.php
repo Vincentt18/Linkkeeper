@@ -90,7 +90,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 $stmt = $pdo->prepare('SELECT name, email FROM users WHERE id = :id');
 $stmt->execute(['id' => $userId]);
 $user = $stmt->fetch();
-$dashboardUrl = rtrim((string) (getenv('APP_URL') ?: 'http://127.0.0.1:8000'), '/') . '/dashboard.php';
+$dashboardUrl = rtrim((string) getenv('APP_URL'), '/') . '/dashboard.php';
 $bookmarklet = 'javascript:(()=>{const d=new URL('
     . json_encode($dashboardUrl, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)
     . ');d.searchParams.set("bookmarklet","1");d.searchParams.set("url",location.href);d.searchParams.set("title",document.title);window.open(d.href,"_blank","noopener")})()';
